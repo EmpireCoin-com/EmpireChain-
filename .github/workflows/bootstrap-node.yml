@@ -28,6 +28,7 @@ jobs:
         with:
           go-version: "1.26.11"
           check-latest: true
+          cache: false
 
       - name: Install pinned Ignite CLI scaffold generator
         shell: bash
@@ -53,11 +54,20 @@ jobs:
           mkdir -p /tmp/empirechain-go-wrapper
           cat > /tmp/empirechain-go-wrapper/go <<'EOF'
           #!/usr/bin/env bash
+          REAL_GO="REAL_GO_PLACEHOLDER"
           if [[ "${1:-}" == "mod" && "${2:-}" == "tidy" ]]; then
-            echo "Skipping Ignite's scaffold-time go mod tidy; dependency graph will be resolved during verified build."
+            echo "Deferring scaffold-time go mod tidy until the patched dependency versions are applied."
             exit 0
           fi
-          exec REAL_GO_PLACEHOLDER "$@"
+          if [[ "${1:-}" == "tool" ]]; then
+            node_mod="$(find "$PWD" -path '*/chain/node/go.mod' -print -quit)"
+            if [[ -n "${node_mod}" ]]; then
+              node_dir="$(dirname "${node_mod}")"
+              echo "Downloading scaffold module checksums before goimports in ${node_dir}"
+              (cd "${node_dir}" && "${REAL_GO}" mod download)
+            fi
+          fi
+          exec "${REAL_GO}" "$@"
           EOF
           sed -i "s|REAL_GO_PLACEHOLDER|${real_go}|" /tmp/empirechain-go-wrapper/go
           chmod +x /tmp/empirechain-go-wrapper/go
@@ -86,6 +96,7 @@ jobs:
           set -euo pipefail
           go get github.com/cosmos/cosmos-sdk@v0.55.2
           go get github.com/cometbft/cometbft@v0.40.1
+          go mod tidy
           go mod download
           test "$(go list -m -f '{{.Version}}' github.com/cosmos/cosmos-sdk)" = "v0.55.2"
           test "$(go list -m -f '{{.Version}}' github.com/cometbft/cometbft)" = "v0.40.1"
