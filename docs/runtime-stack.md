@@ -1,0 +1,42 @@
+# Runtime stack decision — EmpireChain
+
+**Status:** selected direction; scaffold build verification still required  
+**Last reviewed:** 2026-12-07
+
+## Selected framework family
+
+EmpireChain will use the Cosmos SDK application framework with CometBFT consensus.
+
+| Component | Target line | Notes |
+|---|---:|---|
+| Cosmos SDK | 0.55.x | Current supported 2026.1 family |
+| CometBFT | 0.40.x | Must match the SDK dependency pin |
+| Ignite CLI | 30.x | Use the `ignite cosmos` command namespace |
+| Go | 1.26.x | Match the selected SDK/Ignite toolchain requirements |
+
+For a reproducible first scaffold, evaluate Cosmos SDK v0.55.2 and CometBFT v0.40.1 together. The SDK v0.55.2 release notes state that it uses CometBFT v0.40.0 and recommend chains also move to v0.40.1. Do not independently upgrade either dependency.
+
+## Why these versions
+
+- Cosmos SDK's 2026.1 release family lists SDK 0.55.x and CometBFT 0.40.x.
+- Cosmos SDK v0.55.2 includes an important authentication security fix and is preferred over earlier v0.55 patches for a new scaffold.
+- Ignite CLI v30 moves Cosmos SDK commands under `ignite cosmos` and its scaffold template targets SDK v0.55.x / CometBFT v0.40.x.
+- SDK v0.53.9 also requires a newer Go baseline (Go 1.26), so the existing helper package's Go 1.23 declaration must not be treated as the eventual node toolchain.
+
+## Implementation guardrails
+
+1. Keep the existing `chain/x/empc` denomination and genesis validation helpers as a separate, tested foundation until they are deliberately integrated into the generated application.
+2. Generate the real application from the pinned Ignite template; do not hand-write guessed Cosmos SDK application wiring.
+3. Verify the generated app compiles and its tests pass in CI before committing the generated scaffold.
+4. Record exact patch versions and checksums after the scaffold is built successfully. The version lines above are a compatibility target, not proof that a node currently builds.
+5. Keep chain ID, address prefix, genesis allocations, validator keys, RPC exposure, and production configuration unset until reviewed and explicitly approved.
+6. Mainnet remains the launch target. Local/private development and validation are mandatory engineering checks, not a public test network.
+7. No Mainnet launch, token distribution, validator onboarding, or production key generation is authorized by this document.
+
+## Upstream references
+
+- Cosmos SDK release families: https://docs.cosmos.network/sdk/latest/release-family
+- Cosmos SDK releases: https://github.com/cosmos/cosmos-sdk/releases
+- Cosmos SDK v0.55 upgrade reference: https://github.com/cosmos/cosmos-sdk/blob/main/UPGRADING.md
+- Ignite CLI compatibility and command changes: https://github.com/ignite/cli
+- Ignite CLI changelog: https://github.com/ignite/cli/blob/main/changelog.md
