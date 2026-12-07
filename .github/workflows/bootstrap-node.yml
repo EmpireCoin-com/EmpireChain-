@@ -1,0 +1,93 @@
+name: Bootstrap EmpireChain node
+
+on:
+  push:
+    paths:
+      - ".github/workflows/bootstrap-node.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: empirechain-node-bootstrap
+  cancel-in-progress: false
+
+jobs:
+  scaffold-build-and-commit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go toolchain
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.26.11"
+          check-latest: true
+
+      - name: Install pinned Ignite CLI scaffold generator
+        shell: bash
+        run: |
+          set -euo pipefail
+          archive="ignite_30.0.0-rc.2_linux_amd64.tar.gz"
+          url="https://github.com/ignite/cli/releases/download/v30.0.0-rc.2/${archive}"
+          expected="d008fe9096943977744eaef6970103a21dacb1eb335063f7a6bbb18128798c8c"
+          curl --fail --location --retry 3 "${url}" --output "/tmp/${archive}"
+          echo "${expected}  /tmp/${archive}" | sha256sum --check -
+          mkdir -p /tmp/ignite-cli
+          tar -xzf "/tmp/${archive}" -C /tmp/ignite-cli
+          binary="$(find /tmp/ignite-cli -type f -name ignite -perm -111 -print -quit)"
+          test -n "${binary}"
+          sudo install "${binary}" /usr/local/bin/ignite
+          ignite version
+
+      - name: Generate the real Cosmos SDK application
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f chain/node/go.mod ]; then
+            echo "chain/node already exists; refusing to overwrite it."
+            exit 1
+          fi
+          ignite cosmos scaffold chain \
+            github.com/EmpireCoin-com/EmpireChain-/chain/emp \
+            --path chain/node \
+            --address-prefix empc \
+            --default-denom uempc \
+            --no-module \
+            --skip-git
+
+      - name: Pin patched SDK and consensus dependencies
+        working-directory: chain/node
+        run: |
+          set -euo pipefail
+          go get github.com/cosmos/cosmos-sdk@v0.55.2
+          go get github.com/cometbft/cometbft@v0.40.1
+          go mod tidy
+          test "$(go list -m -f '{{.Version}}' github.com/cosmos/cosmos-sdk)" = "v0.55.2"
+          test "$(go list -m -f '{{.Version}}' github.com/cometbft/cometbft)" = "v0.40.1"
+
+      - name: Test and build node application
+        shell: bash
+        run: |
+          set -euo pipefail
+          (cd chain && go test ./...)
+          (cd chain/node && go test ./... && go build ./...)
+
+      - name: Commit generated node source
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add chain/node
+          if git diff --cached --quiet; then
+            echo "No generated node changes to commit."
+            exit 0
+          fi
+          git commit -m "Scaffold EmpireChain Cosmos SDK node"
+          git push origin HEAD:main
