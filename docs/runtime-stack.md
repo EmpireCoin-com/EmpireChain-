@@ -44,3 +44,18 @@ As of 2026-12-07, the Ignite release page lists v30.0.0-rc.2 as the latest v30 r
 - Cosmos SDK v0.55 upgrade reference: https://github.com/cosmos/cosmos-sdk/blob/main/UPGRADING.md
 - Ignite CLI compatibility and command changes: https://github.com/ignite/cli
 - Ignite CLI changelog: https://github.com/ignite/cli/blob/main/changelog.md
+
+
+## Immediate node bootstrap
+
+A reproducible GitHub Actions workflow has been added at `.github/workflows/bootstrap-node.yml`.
+
+- It uses the exact Ignite CLI v30.0.0-rc.2 Linux release archive and verifies its SHA-256 digest before execution.
+- It scaffolds the actual application under `chain/node`, with `uempc` as the base denomination and `empc` as a **provisional** address prefix.
+- It updates the generated application to Cosmos SDK v0.55.2 and CometBFT v0.40.1, then runs tests and builds all packages.
+- It commits generated node source to `main` only if every build/test step succeeds.
+- This workflow is a bootstrap convenience, not production release automation. Ignite v30 is still a release-candidate line at the time of this commit. The generated code and dependency graph must be reviewed before any production use.
+
+The workflow is manually runnable from GitHub Actions if a push-created run is not automatically queued. Open the repository's Actions tab, select **Bootstrap EmpireChain node**, choose **Run workflow**, and run it on `main`.
+
+The `empc` address prefix is provisional and must be explicitly approved before any Mainnet genesis, wallet release, or public address publication. The scaffold's local development defaults are not Mainnet parameters.
