@@ -1,62 +1,59 @@
 # EmpireChain
 
-**EmpireChain** is the planned independent Layer-1 blockchain ecosystem for the EmpireCoin project, with EMPC as its proposed native asset and Android + web wallets.
+**EmpireChain** is the planned independent Layer-1 blockchain ecosystem for EmpireCoin, with EMPC as its proposed native asset and Android + web wallets.
 
-> **Current status: design / development bootstrap.** This repository does not yet contain a running blockchain, a deployed testnet, or a production wallet. No real funds should be sent to any address described by this project until a public testnet and independent security review are available.
+> **Status: design / development bootstrap.** No running blockchain or launched Mainnet exists yet. The project targets a direct Mainnet launch and will not establish a separate public Testnet. Local development and private, non-economic validation remain mandatory. Do not send real funds until Mainnet is officially launched and independently reviewed.
 
-## Project goals
-
-- Operate an independent blockchain network rather than issuing EMPC only as a token on another chain.
-- Use a well-reviewed consensus and application framework instead of inventing cryptography or consensus.
+## Goals
+- Operate an independent blockchain rather than issuing EMPC only on another chain.
+- Use a reviewed consensus and application framework.
 - Provide verifiable blocks, transactions, balances, and validator participation.
-- Build a self-custody web wallet and Android wallet.
-- Publish a block explorer and public network documentation.
+- Build self-custody web and Android wallets and a public block explorer.
 
 ## Proposed technology
+- Chain application: Cosmos SDK (Go)
+- Consensus and P2P: CometBFT
+- Web wallet: React / TypeScript
+- Android wallet: Kotlin
+- Explorer: web app backed by a read-only indexer
 
-- **Chain application:** Cosmos SDK (Go)
-- **Consensus and P2P:** CometBFT
-- **Wallets:** Web (React/TypeScript) and Android (Kotlin)
-- **Explorer:** Web application backed by a read-only indexing service
+Pin mutually compatible, supported dependency releases before implementation.
 
-The exact dependency versions will be pinned after compatibility review. Production deployments must use tagged, supported releases, not moving development branches.
-
-## Initial network parameters (proposed)
+## Proposed network parameters
 
 | Parameter | Proposal |
 |---|---|
-| Network name | EmpireChain |
+| Network | EmpireChain |
 | Native asset | EMPC |
 | Display precision | 9 decimals |
 | Proposed maximum supply | 100,000,000 EMPC |
-| Initial environment | Local development, then public testnet |
-| Consensus | CometBFT BFT |
-| Mainnet | Not launched |
+| Launch strategy | Direct Mainnet; no public Testnet |
+| Pre-launch validation | Local and private non-economic environments |
+| Mainnet status | Not launched |
 
-The initial allocation, validator set, fee policy, governance, upgrade process, and chain ID remain subject to explicit approval and documented genesis configuration.
+Genesis allocation, validator set, fee policy, governance, upgrade process, chain ID, and genesis configuration remain undecided.
 
-## Development stages
+## Development and launch stages
+1. Finalize protocol architecture, threat model, tokenomics, and genesis decisions.
+2. Implement the chain and reproducible local development nodes.
+3. Run private multi-node validation with valueless development assets (not a public Testnet).
+4. Complete wallet, explorer, validator operations, recovery, monitoring, and backups.
+5. Obtain independent security review and resolve critical findings.
+6. Publish and verify Mainnet genesis, chain ID, validator set, software release, and official endpoints.
+7. Launch Mainnet only after the readiness checklist is approved.
 
-1. Architecture, threat model, and protocol decisions.
-2. Reproducible local single-node chain and automated tests.
-3. Multi-validator local testnet and transaction verification.
-4. Public testnet, faucet, explorer, and wallet test integrations.
-5. Independent security review and operational readiness.
-6. Mainnet launch only after the review and launch checklist pass.
+Direct-to-Mainnet does not mean skipping testing. Mainnet activation can be difficult to reverse; local and private validation are mandatory safeguards.
 
 ## Security rules
-
 - Never commit mnemonic phrases, private keys, seed files, validator signing keys, API secrets, or production credentials.
-- Wallets must generate and store keys client-side; the server must never receive a recovery phrase.
-- Testnet assets have no promised monetary value.
-- Never reuse testnet keys or genesis files for mainnet.
+- Wallets generate and store keys client-side; servers must never receive recovery phrases.
+- Never reuse development keys, genesis files, or balances on Mainnet.
 - Do not advertise a test implementation as production-ready.
+- Require independent review, reproducible builds, secure validator operations, and an incident-response plan before launch.
 
 ## Documentation
-
 - [Architecture](docs/architecture.md)
 - [Token and genesis policy](docs/tokenomics.md)
 
 ## License
-
 License selection is pending project-owner approval.
