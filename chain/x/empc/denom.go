@@ -82,7 +82,7 @@ func Format(baseUnits *big.Int) (string, error) {
 	if remainder.Sign() == 0 {
 		return whole.String(), nil
 	}
-	fraction := fmt.Sprintf("%09s", remainder.String())
+	fraction := strings.Repeat("0", DisplayExponent-len(remainder.String())) + remainder.String()
 	fraction = strings.TrimRight(fraction, "0")
 	return whole.String() + "." + fraction, nil
 }
