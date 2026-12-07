@@ -1,6 +1,6 @@
 # EmpireChain — Initial Architecture
 
-**Status:** Proposed; not a production protocol specification.
+**Status:** Proposed, not a production specification. **Target: direct Mainnet launch; no separate public Testnet.**
 
 ## 1. System overview
 
@@ -10,66 +10,66 @@ Android Wallet ─┐
 Web Wallet ─────┘                                  │
                                                    ├── CometBFT P2P + consensus
                                                    └── Cosmos SDK application state
-
 Explorer UI ───────── Read-only indexer / RPC ─────┘
 Validator operators ── secured node + signer ──────┘
 ```
 
-The wallet is a client, not a custodian. It constructs and signs transactions locally. Nodes verify transactions and consensus commits the ordered blocks. The explorer is an independent read-only view and must not be treated as the source of truth for balances.
+Wallets construct and sign transactions locally. Nodes verify transactions and consensus commits blocks. The explorer is read-only and is not the source of truth for balances.
 
-## 2. Proposed chain framework
+## 2. Proposed framework
+- Cosmos SDK: application modules, account and bank state, transactions, governance building blocks.
+- CometBFT: peer-to-peer block propagation and Byzantine fault-tolerant consensus.
+- Use supported, mutually compatible tagged releases; pin versions and document upgrades.
+- Do not invent custom cryptography or consensus.
 
-- Cosmos SDK provides application modules, account and bank state, transaction handling, and governance building blocks.
-- CometBFT provides peer-to-peer block propagation and Byzantine fault-tolerant consensus.
-- Use supported, mutually compatible tagged releases. Pin all versions in source control and document upgrade procedures.
-- Do not write a custom signature scheme, hash function, or consensus algorithm.
+## 3. Pre-Mainnet validation
 
-## 3. First milestone: local development chain
+There will be no separate public Testnet. The implementation must still be validated locally and privately, with no real economic value.
 
-The first runnable milestone should:
-1. Build reproducibly from a clean checkout.
-2. Initialize a fresh local chain from a documented genesis configuration.
-3. Start one local validator for development only.
-4. Expose local RPC for queries and transaction broadcast.
-5. Create two test accounts and demonstrate a signed transfer.
-6. Verify the resulting transaction, block height, and balances using node queries.
-7. Include automated tests for invalid signatures, insufficient funds, replay protection, and supply conservation.
+1. Reproducible build from a clean checkout.
+2. Fresh local development genesis and single-node development validator.
+3. Private multi-node simulations on isolated infrastructure.
+4. Signed development transfers and direct node verification of transactions, heights, and balances.
+5. Automated tests for invalid signatures, insufficient funds, replay protection, supply conservation, upgrades, and recovery.
+6. Tests for validator restart, peer failure, network partition, state recovery, backups, monitoring, and incident response.
 
-A single-node local chain is not decentralized and is not a public testnet.
+A local/private development network is not Mainnet or a public Testnet. Never reuse development keys or genesis files on Mainnet.
 
-## 4. Multi-validator testnet
+## 4. Mainnet launch requirements
 
-Before calling anything a public testnet:
-- Run validators on independently administered machines and networks.
-- Keep validator consensus keys private and outside the repository.
-- Define validator onboarding, removal, downtime handling, backups, monitoring, and incident response.
-- Test node restart, state sync, peer failure, network partition, and software upgrade procedures.
-- Publish genesis hash, chain ID, software version, RPC endpoints, and validator instructions.
+Before publishing Mainnet genesis:
+- Finalize chain ID, address prefix, genesis time, initial balances, and total supply.
+- Select and verify an independently operated initial validator set.
+- Define validator admission/removal, downtime handling, key custody, backups, monitoring, and incident response.
+- Complete independent security review and resolve critical/high-severity findings.
+- Publish reproducible release artifacts and verify checksums.
+- Test wallet signing and backup/recovery against the exact Mainnet configuration.
+- Establish RPC infrastructure, rate limits, DDoS protections, monitoring, and geographically distributed backups.
+- Publish genesis hash, chain ID, software version, RPC endpoints, explorer, and wallet sources.
+- Require a documented go/no-go approval before activation.
 
-## 5. Wallet security requirements
+Mainnet activation is a high-impact event; do not launch merely to meet a schedule.
 
-- Generate keys on the user's device using a maintained cryptographic library.
-- Use standard, reviewed key derivation and transaction-signing formats supported by the chosen chain.
-- Encrypt locally stored key material using platform security facilities where available.
+## 5. Wallet security
+- Generate keys on-device with maintained cryptographic libraries.
+- Use reviewed key derivation and signing formats supported by the chain.
+- Encrypt locally stored key material using platform security facilities.
 - Never transmit or log recovery phrases or private keys.
 - Show chain identity, destination, amount, fee, and transaction details before signing.
-- Protect against malicious RPC responses; verify chain ID and transaction results.
-- Include backup and recovery guidance and test it before release.
+- Verify chain ID and transaction results; provide tested backup and recovery guidance.
 
-## 6. Network API and explorer
-
-Initially expose node RPC only through a controlled gateway. The explorer should index committed blocks and transactions, show confirmations/finality status, and clearly label testnet data. Do not expose validator signing interfaces or unrestricted administrative endpoints to the public internet.
+## 6. API and explorer
+Expose node RPC through a controlled gateway. The explorer indexes committed blocks and transactions and reports status accurately. Never expose validator signing interfaces or unrestricted admin endpoints publicly.
 
 ## 7. Decisions still required
-
 - Chain ID and address prefix.
-- Exact Cosmos SDK / CometBFT compatible release pair.
+- Compatible Cosmos SDK / CometBFT release pair.
 - Validator admission model and initial validator set.
 - Fee denomination and fee policy.
-- Whether staking is enabled at launch and how fixed supply interacts with staking rewards.
+- Staking and how it interacts with fixed supply.
 - Governance and emergency upgrade policy.
 - Genesis allocation and custody process.
 - Wallet derivation standard and address format.
 - RPC hosting, monitoring, backups, and geographic distribution.
 
-These choices must be recorded before generating a public genesis file.
+Approve and record these decisions before generating Mainnet genesis.
