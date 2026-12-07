@@ -1,0 +1,24 @@
+# Example parameters only. Not a valid Mainnet genesis configuration.
+# Do not use this file to start a production network.
+network:
+  name: EmpireChain
+  chain_id: "SET_AFTER_APPROVAL"
+  address_prefix: "SET_AFTER_APPROVAL"
+  environment: "local-development"
+
+asset:
+  display_denom: EMPC
+  base_denom: uempc
+  decimals: 9
+  max_supply_display: "100000000"
+  max_supply_base: "100000000000000000"
+  minting_after_genesis: false
+
+genesis:
+  # Allocation is intentionally empty until the owner approves the policy.
+  allocations: []
+  total_supply_base: "0"
+
+consensus:
+  engine: CometBFT
+  validator_set: "NOT_CONFIGURED"
