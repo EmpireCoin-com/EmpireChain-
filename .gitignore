@@ -1,0 +1,27 @@
+# Go
+/bin/
+/dist/
+*.test
+*.out
+coverage.*
+
+# Local chain data and keys
+data/
+config/
+keyring-*/
+*.key
+*.seed
+*.mnemonic
+*.pem
+*.p12
+*.keystore
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Editors / OS
+.DS_Store
+.idea/
+.vscode/
