@@ -5,7 +5,6 @@ package empc
 
 import (
 	"errors"
-	"fmt"
 	"math/big"
 	"strings"
 )
