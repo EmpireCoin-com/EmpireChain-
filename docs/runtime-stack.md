@@ -16,6 +16,10 @@ EmpireChain will use the Cosmos SDK application framework with CometBFT consensu
 
 For a reproducible first scaffold, evaluate Cosmos SDK v0.55.2 and CometBFT v0.40.1 together. The SDK v0.55.2 release notes state that it uses CometBFT v0.40.0 and recommend chains also move to v0.40.1. Do not independently upgrade either dependency.
 
+## Scaffold readiness note
+
+As of 2026-12-07, the Ignite release page lists v30.0.0-rc.2 as the latest v30 release candidate, not a stable v30.0.0 release. Its scaffold targets SDK v0.55.0 / CometBFT v0.40.0, so it is useful for compatibility investigation but should not be treated as a production-ready pinned generator. The stable Ignite v29 line targets older SDK families. Therefore, the exact scaffold tool version remains an explicit gate: wait for stable Ignite v30 or separately validate a reproducible official reference-app scaffold before committing the real node application.
+
 ## Why these versions
 
 - Cosmos SDK's 2026.1 release family lists SDK 0.55.x and CometBFT 0.40.x.
