@@ -51,6 +51,10 @@ Direct-to-Mainnet does not mean skipping testing. Mainnet activation can be diff
 - Do not advertise a test implementation as production-ready.
 - Require independent review, reproducible builds, secure validator operations, and an incident-response plan before launch.
 
+## Go implementation
+
+The initial Go token-parameter foundation is in [`chain/`](chain/README.md). It defines EMPC decimal handling and fixed-supply validation with automated tests. It is not yet a running Cosmos SDK chain.
+
 ## Documentation
 - [Architecture](docs/architecture.md)
 - [Token and genesis policy](docs/tokenomics.md)
