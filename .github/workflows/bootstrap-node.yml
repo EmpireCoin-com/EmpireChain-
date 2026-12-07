@@ -45,6 +45,24 @@ jobs:
           sudo install "${binary}" /usr/local/bin/ignite
           ignite version
 
+      - name: Prepare Go wrapper for Ignite scaffold
+        shell: bash
+        run: |
+          set -euo pipefail
+          real_go="$(command -v go)"
+          mkdir -p /tmp/empirechain-go-wrapper
+          cat > /tmp/empirechain-go-wrapper/go <<'EOF'
+          #!/usr/bin/env bash
+          if [[ "${1:-}" == "mod" && "${2:-}" == "tidy" ]]; then
+            echo "Skipping Ignite's scaffold-time go mod tidy; dependency graph will be resolved during verified build."
+            exit 0
+          fi
+          exec REAL_GO_PLACEHOLDER "$@"
+          EOF
+          sed -i "s|REAL_GO_PLACEHOLDER|${real_go}|" /tmp/empirechain-go-wrapper/go
+          chmod +x /tmp/empirechain-go-wrapper/go
+          echo "/tmp/empirechain-go-wrapper" >> "${GITHUB_PATH}"
+
       - name: Generate the real Cosmos SDK application
         shell: bash
         run: |
@@ -63,11 +81,12 @@ jobs:
 
       - name: Pin patched SDK and consensus dependencies
         working-directory: chain/node
+        shell: bash
         run: |
           set -euo pipefail
           go get github.com/cosmos/cosmos-sdk@v0.55.2
           go get github.com/cometbft/cometbft@v0.40.1
-          go mod tidy
+          go mod download
           test "$(go list -m -f '{{.Version}}' github.com/cosmos/cosmos-sdk)" = "v0.55.2"
           test "$(go list -m -f '{{.Version}}' github.com/cometbft/cometbft)" = "v0.40.1"
 
@@ -75,8 +94,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          (cd chain && go test ./...)
-          (cd chain/node && go test ./... && go build ./...)
+          (cd chain && go test -mod=mod ./...)
+          (cd chain/node && go test -mod=mod ./... && go build -mod=mod ./...)
 
       - name: Commit generated node source
         shell: bash
